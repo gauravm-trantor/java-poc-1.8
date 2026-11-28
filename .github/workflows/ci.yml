@@ -64,6 +64,59 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/ci/SBJ17-9/AC3-pins-match-labels.py
 
+  # The acceptance checks of card SBJ17-15 (AC1, AC2, AC4, AC5; AC3 is the workflow-jdk17 job, and AC2's
+  # "pass" is the maven and ui jobs). They compare the branch with main, so they run only on this card's pull
+  # request. Do not make "CI / acceptance-sbj17-15" a required check.
+  acceptance-sbj17-15:
+    if: github.head_ref == 'card/SBJ17-15-workflow-frameworks'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: AC1 Spring newest 5.3.x, Jackson newest 2.18.x, H2 2.2.224, Activiti and Jetty kept
+        if: always()
+        run: python3 scripts/ci/SBJ17-15/AC1-versions.py
+      - name: AC2 the existing tests are unchanged
+        if: always()
+        run: python3 scripts/ci/SBJ17-15/AC2-existing-tests-unchanged.py origin/main
+      - name: AC4 BPMN unchanged, same process runs on main and this branch
+        if: always()
+        run: bash scripts/ci/SBJ17-15/AC4-side-by-side.sh origin/main
+      - name: AC5 no old critical vulnerability left in Spring, Jackson or H2
+        if: always()
+        run: bash scripts/ci/SBJ17-15/AC5-scan.sh origin/main
+
+  # AC3 of card SBJ17-15: the workflow app's tests on Corretto 17. The code is still compiled for Java 8
+  # (java.version 1.8); the maven job keeps JDK 8 until the Java 17 flip (SBJ17-20). common is installed without
+  # its tests, so this job needs no HBase.
+  workflow-jdk17:
+    name: AC3 workflow-app tests on Corretto 17
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: corretto
+          java-version: '17'
+          cache: maven
+      - name: Install common without its tests
+        run: mvn -B -pl common -am install -DskipTests
+      - name: AC3 workflow-app tests on Corretto 17
+        run: mvn -B -pl workflow-app test
+      - name: Keep the test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports-jdk17
+          path: 'workflow-app/target/surefire-reports/'
+          if-no-files-found: ignore
+
   # Every Maven module on JDK 8 (AC2), with the HBase tests checked as run (AC4).
   maven:
     runs-on: ubuntu-24.04
