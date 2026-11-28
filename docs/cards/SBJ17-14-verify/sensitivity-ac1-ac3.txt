@@ -1,0 +1,20 @@
+=== ac1-hadoop-client-api-334
+prime-sensitivity: KILLED
+test: python scripts/ci/SBJ17-14/AC1-versions.py   expect failing: FAIL
+guard removed: the run failed (exit 1) and names 'FAIL'
+    FAIL AC1: spark-job: org.apache.hadoop:hadoop-client-api is 3.3.4 (provided), expected 3.4.2
+    FAIL AC1: 1 problem(s)
+=== ac3-hadoop-client-compile
+prime-sensitivity: KILLED
+test: python scripts/ci/SBJ17-14/AC3-fat-jar.py   expect failing: FAIL AC3
+guard removed: the run failed (exit 1) and names 'FAIL AC3'
+    FAIL AC3: 1004 classes also in org.apache.hadoop:hadoop-yarn-common:3.4.2, e.g. org/apache/hadoop/yarn/ContainerLogAppender.class
+    FAIL AC3: 8 classes also in org.apache.hadoop:hadoop-mapreduce-client-jobclient:3.4.2, e.g. org/apache/hadoop/mapred/ClientCache$1.class
+    FAIL AC3: 363 classes also in org.apache.hadoop:hadoop-mapreduce-client-common:3.4.2, e.g. org/apache/hadoop/mapred/LocalClientProtocolProvider.class
+    FAIL AC3: 17 classes also in org.apache.hadoop:hadoop-annotations:3.4.2, e.g. org/apache/hadoop/classification/InterfaceAudience$LimitedPrivate.class
+=== ac3-scala-library-compile
+prime-sensitivity: KILLED
+test: python scripts/ci/SBJ17-14/AC3-fat-jar.py   expect failing: FAIL AC3
+guard removed: the run failed (exit 1) and names 'FAIL AC3'
+    FAIL AC3: 2615 entries under scala/
+    FAIL AC3: 2580 classes also in org.scala-lang:scala-library:2.12.18, e.g. scala/AnyVal.class

@@ -1,0 +1,2 @@
+{"edits": [{"file": "spark-job/pom.xml", "regex": true, "search": "(<artifactId>hadoop-client</artifactId>\\s*<version>\\$\\{hadoop\\.version\\}</version>\\s*<scope>)provided", "replace": "\\g<1>compile"}],
+ "test": "python scripts/ci/SBJ17-14/AC3-fat-jar.py", "test_name": "FAIL AC3"}

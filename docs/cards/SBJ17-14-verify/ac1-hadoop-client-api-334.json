@@ -1,0 +1,2 @@
+{"edits": [{"file": "pom.xml", "regex": true, "search": "(<artifactId>hadoop-client-api</artifactId>\\s*<version>)\\$\\{hadoop\\.version\\}", "replace": "\\g<1>3.3.4"}],
+ "test": "python scripts/ci/SBJ17-14/AC1-versions.py", "test_name": "FAIL"}
