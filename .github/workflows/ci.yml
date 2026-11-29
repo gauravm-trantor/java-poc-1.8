@@ -125,3 +125,32 @@ jobs:
       - run: npm ci
       - name: UI tests
         run: npx ng test --watch=false --browsers=ChromeHeadless
+
+  # The acceptance checks of card SBJ17-17 (AC1, AC2, AC4). AC2 holds the pin to what the tag pointed to on the
+  # day of pinning and AC4 holds this card's diff, so they run only on its pull request.
+  # Do not make "CI / acceptance-sbj17-17" a required check.
+  acceptance-sbj17-17:
+    if: github.head_ref == 'card/SBJ17-17-pin-base-image'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: AC1 the FROM line names the base image by its digest, tag kept
+        if: always()
+        run: python3 scripts/ci/SBJ17-17/AC1-from-line-digest.py
+      - name: AC2 the digest is what the tag pointed to on the day of pinning, same Java
+        if: always()
+        run: python3 scripts/ci/SBJ17-17/AC2-digest-matches-tag.py
+      - name: AC4 only the allowed files change, no existing test touched
+        if: always()
+        run: python3 scripts/ci/SBJ17-17/AC4-only-allowed-files.py origin/main
+
+  # The runtime image of docker/Dockerfile builds and runs Java (card SBJ17-17, AC3), on every pull request
+  # and push to main, so a broken base image or Dockerfile change is caught.
+  runtime-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: AC3 docker/Dockerfile builds and java -version runs in it
+        run: bash scripts/ci/SBJ17-17/AC3-image-builds.sh docker
