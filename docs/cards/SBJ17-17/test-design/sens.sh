@@ -25,8 +25,12 @@ expect() { # name, expected (pass|fail), command...
   echo "$verdict $name: expected $want, got $got (exit $code): $(tail -1 "$out/$name.log")"
 }
 
-for v in tag wrong notag other; do
+for v in tag notag other; do
   expect "AC1-$v" fail python3 $S/AC1-from-line-digest.py "$out/Dockerfile.$v"
+done
+# A well-formed but wrong digest is AC1's shape and AC2's fault: AC1 passes it, AC2 must fail it.
+expect AC1-wrong pass python3 $S/AC1-from-line-digest.py "$out/Dockerfile.wrong"
+for v in tag wrong notag other; do
   expect "AC2-$v" fail python3 $S/AC2-digest-matches-tag.py --offline "$out/Dockerfile.$v"
 done
 expect AC1-good pass python3 $S/AC1-from-line-digest.py "$out/Dockerfile.good"

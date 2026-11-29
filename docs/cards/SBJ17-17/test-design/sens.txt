@@ -1,0 +1,15 @@
+Sensitivity of SBJ17-17's checks, 2026-11-29, local run of sens.sh at af0418e plus the corrected AC1-wrong expectation.
+13 of 13 OK.
+OK AC1-tag: expected fail, got fail (exit 1)
+OK AC1-notag: expected fail, got fail (exit 1)
+OK AC1-other: expected fail, got fail (exit 1)
+OK AC1-wrong: expected pass, got pass (exit 0) -- a well-formed wrong digest is AC2's to catch
+OK AC2-tag: expected fail, got fail (exit 1)
+OK AC2-wrong: expected fail, got fail (exit 1)
+OK AC2-notag: expected fail, got fail (exit 1)
+OK AC2-other: expected fail, got fail (exit 1)
+OK AC1-good: expected pass, got pass (exit 0)
+OK AC2-good: expected pass, got pass (exit 0) (offline)
+OK AC3-missing-base: expected fail, got fail (exit 1) -- base digest that does not exist, build failed twice
+OK AC4-test-and-pom: expected fail, got fail (exit 1) -- 3 problems: existing test changed, test and pom outside allowed paths
+OK AC4-this-branch: expected pass, got pass (exit 0) -- 12 changed paths, all allowed
