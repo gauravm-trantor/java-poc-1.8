@@ -39,3 +39,23 @@ jobs:
           fetch-depth: 0
       - name: AC4 existing tests, process file, HBase layout and statuses unchanged
         run: sh scripts/ci/repeat-tests/AC4-unchanged.sh origin/${{ github.base_ref || 'main' }}
+      # Acceptance tests of the check itself (card SBJ17-24). They run even when the check fails, so a pull
+      # request that trips the check still shows whether the check is sound.
+      - name: AC1 the check fails when an existing test file changes or is removed
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC1-test-file-changed.sh
+      - name: AC2 the check fails when the process file changes
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC2-process-file-changed.sh
+      - name: AC3 the check fails when the run statuses change
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC3-status-changed.sh
+      - name: AC4 the check fails when the HBase layout changes, judged from what the code creates
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC4-layout-changed.sh
+      - name: AC5 the check passes other changes to the data and Spark code
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC5-other-code-changes.sh
+      - name: AC6 each part of the check fails on a deliberate break, and the job keeps ci.yml's pins
+        if: ${{ !cancelled() }}
+        run: sh scripts/ci/repeat-tests/SBJ17-24/AC6-sensitivity.sh origin/${{ github.base_ref || 'main' }}
