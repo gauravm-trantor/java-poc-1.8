@@ -79,6 +79,10 @@ jobs:
           distribution: temurin
           java-version: '8'
           cache: maven
+      # AC1 lists workflow-app's dependencies, which include common; on a cold Maven cache common must be
+      # installed first (seen in Build, when the version move changed the poms and so the cache key).
+      - name: Install common without its tests
+        run: mvn -B -pl common -am install -DskipTests
       - name: AC1 Spring newest 5.3.x, Jackson newest 2.18.x, H2 2.2.224, Activiti and Jetty kept
         if: always()
         run: python3 scripts/ci/SBJ17-15/AC1-versions.py
