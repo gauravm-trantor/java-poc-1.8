@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sensitivity of card SBJ17-17's checks: each must fail on a Dockerfile that breaks its criterion.
 # Run from the repository root: bash docs/cards/SBJ17-17/test-design/sens.sh <scratch folder>
-# AC1 and AC2 run offline against copies of docker/Dockerfile with line 1 changed.
+# AC1 and AC2 run offline against copies of docker/Dockerfile with the FROM line changed.
 # AC3 runs against a copy of the docker folder whose base image does not exist.
 # AC4 runs against a scratch commit that touches an existing test and a file outside the allowed paths.
 set -u
@@ -10,7 +10,8 @@ mkdir -p "$out"
 S=scripts/ci/SBJ17-17
 D=sha256:06b3cb77202baa40a5765d5459ef585f77031b3434ecf454d99f6c5790b35275
 
-variant() { sed "1s|.*|$2|" docker/Dockerfile > "$out/Dockerfile.$1"; }
+# Replace the first FROM line, wherever it is (after the pin a comment line sits above it).
+variant() { sed "0,/^FROM /s|^FROM .*|$2|" docker/Dockerfile > "$out/Dockerfile.$1"; }
 variant tag   "FROM eclipse-temurin:8-jre-jammy"
 variant good  "FROM eclipse-temurin:8-jre-jammy@$D"
 variant wrong "FROM eclipse-temurin:8-jre-jammy@sha256:1111111111111111111111111111111111111111111111111111111111111111"
@@ -38,7 +39,7 @@ expect AC2-good pass python3 $S/AC2-digest-matches-tag.py --offline "$out/Docker
 
 if [ "${SKIP_DOCKER:-}" != 1 ]; then
   rm -rf "$out/ctx-missing" && cp -r docker "$out/ctx-missing"
-  sed -i '1s|.*|FROM eclipse-temurin:8-jre-jammy@sha256:1111111111111111111111111111111111111111111111111111111111111111|' "$out/ctx-missing/Dockerfile"
+  sed -i '0,/^FROM /s|^FROM .*|FROM eclipse-temurin:8-jre-jammy@sha256:1111111111111111111111111111111111111111111111111111111111111111|' "$out/ctx-missing/Dockerfile"
   expect AC3-missing-base fail bash $S/AC3-image-builds.sh "$out/ctx-missing"
 fi
 
