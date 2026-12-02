@@ -16,6 +16,28 @@
     <argLine></argLine>
   </properties>
 
+  <!-- Activiti 5.22 pulls older Spring (spring-orm 4.1) and Jackson artifacts. The two boms hold every Spring and
+       Jackson artifact of this module at one version, whatever the order of the dependencies below (card SBJ17-15).
+       Here, not in the parent: spark-job's Spark needs its own Jackson. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-framework-bom</artifactId>
+        <version>${spring.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>com.example.salesbatch</groupId>
