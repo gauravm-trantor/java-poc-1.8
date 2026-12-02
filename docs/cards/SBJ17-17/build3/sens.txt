@@ -1,0 +1,14 @@
+de8703e SBJ17-17: Re-pin the base image to the tag's digest of 2026-12-02 (Java 8u514), as the person chose in SBJ17-Q38
+OK AC1-tag: expected fail, got fail (exit 1): AC1 FAIL: FROM line is 'FROM eclipse-temurin:8-jre-jammy', expected 'FROM eclipse-temurin:8-jre-jammy@sha256:<64 hex>'
+OK AC1-notag: expected fail, got fail (exit 1): AC1 FAIL: FROM line is 'FROM eclipse-temurin@sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12', expected 'FROM eclipse-temurin:8-jre-jammy@sha256:<64 hex>'
+OK AC1-other: expected fail, got fail (exit 1): AC1 FAIL: FROM line is 'FROM eclipse-temurin:17-jre-jammy@sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12', expected 'FROM eclipse-temurin:8-jre-jammy@sha256:<64 hex>'
+OK AC1-wrong: expected pass, got pass (exit 0): AC1 PASS: FROM eclipse-temurin:8-jre-jammy@sha256:1111111111111111111111111111111111111111111111111111111111111111
+OK AC2-tag: expected fail, got fail (exit 1): AC2 FAIL: 1 problem(s)
+OK AC2-wrong: expected fail, got fail (exit 1): AC2 FAIL: 1 problem(s)
+OK AC2-notag: expected fail, got fail (exit 1): AC2 FAIL: 1 problem(s)
+OK AC2-other: expected fail, got fail (exit 1): AC2 FAIL: 1 problem(s)
+OK AC1-good: expected pass, got pass (exit 0): AC1 PASS: FROM eclipse-temurin:8-jre-jammy@sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12
+OK AC2-good: expected pass, got pass (exit 0): AC2 PASS: FROM digest is sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12, read on 2026-12-02 (offline)
+OK AC3-missing-base: expected fail, got fail (exit 1): AC3 FAIL: docker build of <scratch>/sens3/ctx-missing failed twice
+OK AC4-test-and-pom: expected fail, got fail (exit 1): AC4 FAIL: 3 problem(s)
+OK AC4-this-branch: expected pass, got pass (exit 0): AC4 PASS: 16 changed path(s) since origin/main, all allowed, no existing test touched

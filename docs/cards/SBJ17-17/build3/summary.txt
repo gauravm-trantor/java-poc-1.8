@@ -1,0 +1,11 @@
+tag resolves to: "sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12"
+base image id by tag:    sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12
+base image id by digest: sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12
+build old exit 0
+build new exit 0
+base layers: identical (5 layers)
+java, spark, os version and 236 file checksums: identical
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (Temurin)(build 1.8.0_514-b01)
+OpenJDK 64-Bit Server VM (Temurin)(build 25.514-b01, mixed mode)
+   /___/ .__/\_,_/_/ /_/\_\   version 2.4.8
