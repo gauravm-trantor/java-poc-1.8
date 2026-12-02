@@ -1,0 +1,205 @@
+diff --git a/common/src/main/java/com/example/salesbatch/common/HBaseSalesRepository.java b/common/src/main/java/com/example/salesbatch/common/HBaseSalesRepository.java
+index 627c594..3cf6adb 100644
+--- a/common/src/main/java/com/example/salesbatch/common/HBaseSalesRepository.java
++++ b/common/src/main/java/com/example/salesbatch/common/HBaseSalesRepository.java
+@@ -8,6 +8,7 @@ import java.util.Collection;
+ import java.util.List;
+ 
+ import org.apache.hadoop.conf.Configuration;
++import org.apache.hadoop.hbase.CompareOperator;
+ import org.apache.hadoop.hbase.HBaseConfiguration;
+ import org.apache.hadoop.hbase.TableName;
+ import org.apache.hadoop.hbase.client.Connection;
+@@ -18,12 +19,11 @@ import org.apache.hadoop.hbase.client.Result;
+ import org.apache.hadoop.hbase.client.ResultScanner;
+ import org.apache.hadoop.hbase.client.Scan;
+ import org.apache.hadoop.hbase.client.Table;
+-import org.apache.hadoop.hbase.filter.CompareFilter;
+ import org.apache.hadoop.hbase.filter.RegexStringComparator;
+ import org.apache.hadoop.hbase.filter.RowFilter;
+ import org.apache.hadoop.hbase.util.Bytes;
+ 
+-/** HBase 1.4 implementation. Values are stored as UTF-8 strings to keep the dummy app easy to inspect in the shell. */
++/** HBase implementation (HBase 2.6 client). Values are stored as UTF-8 strings to keep the dummy app easy to inspect in the shell. */
+ public class HBaseSalesRepository implements SalesRepository, Closeable {
+ 
+     private final Connection connection;
+@@ -76,7 +76,7 @@ public class HBaseSalesRepository implements SalesRepository, Closeable {
+         // Row keys are salted (<salt>_<date>_<orderId>), so one date is spread over all salts: filter the scan.
+         Scan scan = new Scan();
+         scan.addFamily(SalesSchema.RAW_CF);
+-        scan.setFilter(new RowFilter(CompareFilter.CompareOp.EQUAL, new RegexStringComparator(RowKeys.rawDateRegex(date))));
++        scan.setFilter(new RowFilter(CompareOperator.EQUAL, new RegexStringComparator(RowKeys.rawDateRegex(date))));
+         List<SalesRecord> out = new ArrayList<>();
+         try (Table table = connection.getTable(TableName.valueOf(SalesSchema.RAW_TABLE));
+              ResultScanner scanner = table.getScanner(scan)) {
+@@ -97,7 +97,8 @@ public class HBaseSalesRepository implements SalesRepository, Closeable {
+ 
+     @Override
+     public List<AggRecord> loadAgg(String date) {
+-        Scan scan = new Scan(Bytes.toBytes(RowKeys.aggStart(date)), Bytes.toBytes(RowKeys.aggStop(date)));
++        Scan scan = new Scan().withStartRow(Bytes.toBytes(RowKeys.aggStart(date)))
++                .withStopRow(Bytes.toBytes(RowKeys.aggStop(date)));
+         List<AggRecord> out = new ArrayList<>();
+         try (Table table = connection.getTable(TableName.valueOf(SalesSchema.AGG_TABLE));
+              ResultScanner scanner = table.getScanner(scan)) {
+diff --git a/pom.xml b/pom.xml
+index f0ee36a..d57ea1f 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -19,12 +19,14 @@
+     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+     <java.version>1.8</java.version>
+ 
+-    <!-- Versions pinned to EMR 5.36.x (Spark 2.4.8, HBase 1.4.13, Hadoop 2.10.1, Scala 2.11.12) -->
+-    <scala.version>2.11.12</scala.version>
+-    <scala.binary.version>2.11</scala.binary.version>
+-    <spark.version>2.4.8</spark.version>
+-    <hbase.version>1.4.13</hbase.version>
+-    <hadoop.version>2.10.1</hadoop.version>
++    <!-- Versions of Amazon EMR 7.14.0 (Spark 3.5.8, Scala 2.12.18, Hadoop 3.4.2, HBase 2.6.4, ZooKeeper 3.9.3),
++         open-source Apache artifacts; EMR's -amzn builds are on the cluster. Still built for Java 8 (card SBJ17-14). -->
++    <scala.version>2.12.18</scala.version>
++    <scala.binary.version>2.12</scala.binary.version>
++    <spark.version>3.5.8</spark.version>
++    <hbase.version>2.6.4</hbase.version>
++    <hadoop.version>3.4.2</hadoop.version>
++    <zookeeper.version>3.9.3</zookeeper.version>
+     <spring.version>4.3.30.RELEASE</spring.version>
+     <activiti.version>5.22.0</activiti.version>
+     <jackson.version>2.9.10.8</jackson.version>
+@@ -41,6 +43,83 @@
+         <artifactId>common</artifactId>
+         <version>${project.version}</version>
+       </dependency>
++      <!-- HBase 2.6.4, Hadoop 3.4.2 and Spark 3.5.8 bring older ZooKeeper and Hadoop jars of their own;
++           these keep every module on the EMR 7.14.0 versions. -->
++      <dependency>
++        <groupId>org.apache.zookeeper</groupId>
++        <artifactId>zookeeper</artifactId>
++        <version>${zookeeper.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.zookeeper</groupId>
++        <artifactId>zookeeper-jute</artifactId>
++        <version>${zookeeper.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-client</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-client-api</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-client-runtime</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-common</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-auth</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-annotations</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-hdfs-client</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-mapreduce-client-core</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-mapreduce-client-common</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-mapreduce-client-jobclient</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-yarn-api</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-yarn-common</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
++      <dependency>
++        <groupId>org.apache.hadoop</groupId>
++        <artifactId>hadoop-yarn-client</artifactId>
++        <version>${hadoop.version}</version>
++      </dependency>
+       <dependency>
+         <groupId>junit</groupId>
+         <artifactId>junit</artifactId>
+@@ -89,7 +168,7 @@
+         <plugin>
+           <groupId>org.apache.maven.plugins</groupId>
+           <artifactId>maven-shade-plugin</artifactId>
+-          <version>3.2.4</version>
++          <version>3.6.0</version>
+         </plugin>
+         <plugin>
+           <groupId>net.alchim31.maven</groupId>
+diff --git a/spark-job/pom.xml b/spark-job/pom.xml
+index 5b81952..238f073 100644
+--- a/spark-job/pom.xml
++++ b/spark-job/pom.xml
+@@ -39,9 +39,10 @@
+         <exclusion><groupId>org.apache.hadoop</groupId><artifactId>*</artifactId></exclusion>
+       </exclusions>
+     </dependency>
++    <!-- HBase 2 moved TableInputFormat and TableMapReduceUtil to hbase-mapreduce (which brings hbase-server) -->
+     <dependency>
+       <groupId>org.apache.hbase</groupId>
+-      <artifactId>hbase-server</artifactId>
++      <artifactId>hbase-mapreduce</artifactId>
+       <version>${hbase.version}</version>
+       <exclusions>
+         <exclusion><groupId>org.apache.hadoop</groupId><artifactId>*</artifactId></exclusion>
+diff --git a/spark-job/src/main/scala/com/example/salesbatch/spark/SalesAggregator.scala b/spark-job/src/main/scala/com/example/salesbatch/spark/SalesAggregator.scala
+index f6b9854..63ead00 100644
+--- a/spark-job/src/main/scala/com/example/salesbatch/spark/SalesAggregator.scala
++++ b/spark-job/src/main/scala/com/example/salesbatch/spark/SalesAggregator.scala
+@@ -1,10 +1,11 @@
+ package com.example.salesbatch.spark
+ 
+ import com.example.salesbatch.common.{RowKeys, SalesSchema}
++import org.apache.hadoop.hbase.CompareOperator
+ import org.apache.hadoop.hbase.HBaseConfiguration
+ import org.apache.hadoop.hbase.TableName
+ import org.apache.hadoop.hbase.client.{ConnectionFactory, Put, Result, Scan}
+-import org.apache.hadoop.hbase.filter.{CompareFilter, RegexStringComparator, RowFilter}
++import org.apache.hadoop.hbase.filter.{RegexStringComparator, RowFilter}
+ import org.apache.hadoop.hbase.io.ImmutableBytesWritable
+ import org.apache.hadoop.hbase.mapreduce.{TableInputFormat, TableMapReduceUtil}
+ import org.apache.hadoop.hbase.util.Bytes
+@@ -52,7 +53,7 @@ object SalesAggregator {
+     scan.addFamily(SalesSchema.RAW_CF)
+     scan.setCaching(500)
+     scan.setCacheBlocks(false)
+-    scan.setFilter(new RowFilter(CompareFilter.CompareOp.EQUAL, new RegexStringComparator(RowKeys.rawDateRegex(date))))
++    scan.setFilter(new RowFilter(CompareOperator.EQUAL, new RegexStringComparator(RowKeys.rawDateRegex(date))))
+     conf.set(TableInputFormat.SCAN, TableMapReduceUtil.convertScanToString(scan))
+ 
+     sc.newAPIHadoopRDD(conf, classOf[TableInputFormat], classOf[ImmutableBytesWritable], classOf[Result])
