@@ -1,0 +1,35 @@
+##### Verify's own: old against new, and mutants (Maven 3.9.9, the environment axis)
+Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)
+ok       old: main's workflows | AC1: want FAIL, got FAIL | FAIL: ci.yml job maven: actions/setup-java still has cache: maven / FAIL: ci.yml job maven: no actions/cache/restore step / FAIL: repeat-tests.yml job twenty-runs: actions/setup-java still has cache: maven / FAIL: repeat-tests.yml job twenty-runs: no actions/cache/restore step / FAIL: test-order.yml
+ok       old: main's workflows | AC2: want FAIL, got FAIL | FAIL: ci.yml job maven: the last two steps are not actions/cache/save / FAIL: repeat-tests.yml job twenty-runs: the last two steps are not actions/cache/save / FAIL: test-order.yml job any-order: the last two steps are not actions/cache/save / FAIL: test-order.yml job reports: the last two steps are
+ok       old: main's workflows | AC3: want FAIL, got FAIL | Runner's Maven: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 4 times over 30 s / FAIL: ci.yml, repeat-tests.yml, test-order.yml: a refused download was tried 4 times over 30 s; needs 6 times over
+ok       new: head's workflows | AC1: want PASS, got PASS | PASS AC1: 4 Maven jobs restore an older cache when the poms change: ci.yml/maven, repeat-tests.yml/twenty-runs, test-order.yml/any-order, test-order.yml/reports
+ok       new: head's workflows | AC2: want PASS, got PASS | PASS AC2: 4 Maven jobs save their cache on a green run and a partial one on a red run: ci.yml/maven, repeat-tests.yml/twenty-runs, test-order.yml/any-order, test-order.yml/reports
+ok       new: head's workflows | AC3: want PASS, got PASS | Runner's Maven: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 7 times over 210 s / PASS AC3: every Maven workflow retries a refused download at least 5 times over at least a minute
+ok       V1 repeat-tests.yml loses MAVEN_ARGS | AC3: want FAIL, got FAIL | Runner's Maven: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 7 times over 210 s /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 4 times over 30 s / FAIL: r
+ok       V2 test-order reports loses its restore | AC1: want FAIL, got FAIL | FAIL: test-order.yml job reports: no actions/cache/restore step
+ok       V3 repeat-tests twenty-runs loses its red-run save | AC2: want FAIL, got FAIL | FAIL: repeat-tests.yml job twenty-runs: the last two steps are not actions/cache/save
+ok       V4 any-order keeps only the same-poms partial key | AC1: want FAIL, got FAIL | FAIL: test-order.yml job any-order: no restore key without the pom hash, so changed poms restore nothing / FAIL: test-order.yml job any-order: the last restore key is not setup-java-${{ runner.os }}-x64-maven-
+ok       V5 retries 1 s apart in every file (6 over 21 s) | AC3: want FAIL, got FAIL | Runner's Maven: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 7 times over 21 s / FAIL: ci.yml, repeat-tests.yml, test-order.yml: a refused download was tried 7 times over 21 s; needs 6 times over
+SURVIVED V6 ci.yml maven job overrides MAVEN_ARGS at job level | AC3: want FAIL, got PASS | Runner's Maven: Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937) /   /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom asked 7 times over 210 s / PASS AC3: every Maven workflow retries a refused download at least 5 times over at least a minute
+ok       V7 red-run save runs always(), no guard | AC2: want FAIL, got FAIL | FAIL: ci.yml job maven: save step if: 'always()' lacks "steps.maven-cache.outcome == 'success'" and "steps.maven-cache.outputs.cache-hit != 'true'" / FAIL: ci.yml job maven: no save under failure() with key ${{ steps.maven-cache.outputs.cache-primary-key }}-partial-<run id>-<attempt>
+verify mutants: 1 misses
+##### The builder's recipe, rerun on a fresh copy: scripts/ci/SBJ17-13/sensitivity.py
+ok   AC1, built copy: want PASS, got PASS | PASS AC1: 4 Maven jobs restore an older cache when the poms change: ci.yml/maven, repeat-tests.yml/twenty-runs, test-order.yml/any-order, test-order.yml/reports
+ok   AC2, built copy: want PASS, got PASS | PASS AC2: 4 Maven jobs save their cache on a green run and a partial one on a red run: ci.yml/maven, repeat-tests.yml/twenty-runs, test-order.yml/any-order, test-order.yml/reports
+ok   AC1, setup-java keeps cache: maven: want FAIL, got FAIL | FAIL: ci.yml job maven: actions/setup-java still has cache: maven
+ok   AC1, no restore keys: want FAIL, got FAIL | FAIL: ci.yml job maven: no restore key without the pom hash, so changed poms restore nothing
+ok   AC1, every restore key holds the pom hash: want FAIL, got FAIL | FAIL: ci.yml job maven: no restore key without the pom hash, so changed poms restore nothing
+ok   AC1, setup-java's old key not the last fallback: want FAIL, got FAIL | FAIL: ci.yml job maven: the last restore key is not setup-java-${{ runner.os }}-x64-maven-
+ok   AC1, key without the job's name: want FAIL, got FAIL | FAIL: ci.yml job maven: the cache key does not hold the job's name (github.job)
+ok   AC1, restore by label, not commit: want FAIL, got FAIL | FAIL: ci.yml job maven: actions/cache/restore is not pinned by full commit
+ok   AC1, restore after the first run step: want FAIL, got FAIL | FAIL: ci.yml job maven: the restore step comes after the first run: step
+ok   AC2, no save under failure(): want FAIL, got FAIL | FAIL: ci.yml job maven: the last two steps are not actions/cache/save
+ok   AC2, failure save takes the full key: want FAIL, got FAIL | FAIL: ci.yml job maven: no save under failure() with key ${{ steps.maven-cache.outputs.cache-primary-key }}-partial-<run id>-<attempt>
+ok   AC2, failure save without the restore guard: want FAIL, got FAIL | FAIL: ci.yml job maven: save step if: 'failure()' lacks "steps.maven-cache.outcome == 'success'" and "steps.maven-cache.outputs.cache-hit != 'true'"
+ok   AC2, a step after the saves: want FAIL, got FAIL | FAIL: ci.yml job maven: the last two steps are not actions/cache/save
+ok   AC2, success save by label: want FAIL, got FAIL | FAIL: ci.yml job maven: actions/cache/save is not pinned by full commit
+ok   AC4, a pom changed: want FAIL, got FAIL | FAIL: files changed outside the workflows, scripts/ci/SBJ17-13/ and docs/cards/: M pom.xml
+ok   AC3, design's MAVEN_ARGS: want PASS, got PASS | 7 tries over 210 s of /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom
+ok   AC3, 4 retries only: want FAIL, got FAIL | 5 tries over 100 s of /org/apache/maven/plugins/maven-help-plugin/3.5.1/maven-help-plugin-3.5.1.pom
+sensitivity: 17 of 17 cases as expected
