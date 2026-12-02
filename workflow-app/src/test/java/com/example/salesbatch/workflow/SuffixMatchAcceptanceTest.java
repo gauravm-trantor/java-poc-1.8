@@ -28,7 +28,8 @@ import com.example.salesbatch.workflow.service.BatchService;
 
 /**
  * SBJ17-15, the person's decision of 2026-12-02 (standing answer SA-6): no behaviour change in URL matching.
- * GET /batches/7.json answers exactly as GET /batches/7, before and after the Spring move.
+ * GET /batches/7.json answers exactly as GET /batches/7, and JSON answers keep their charset, before and after
+ * the Spring move.
  * Goes through WebConfig, as WorkflowServer builds the MVC context, so the app's own path matching is tested.
  */
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -70,6 +71,18 @@ public class SuffixMatchAcceptanceTest {
         assertEquals("status code", plain.getStatus(), suffixed.getStatus());
         assertEquals("content type", plain.getContentType(), suffixed.getContentType());
         assertEquals("body", plain.getContentAsString(), suffixed.getContentAsString());
+    }
+
+    /** Spring 4.3 answered JSON as application/json;charset=UTF-8; Spring 5.2 and later drop the charset by default. */
+    @Test
+    public void AC4_jsonAnswersKeepTheirUtf8Charset() throws Exception {
+        MockHttpServletResponse ok = mvc.perform(get("/data/raw").param("date", "20990101")).andReturn().getResponse();
+        MockHttpServletResponse bad = mvc.perform(get("/data/agg").param("date", "2026-12-01")).andReturn().getResponse();
+
+        assertEquals("200 status", 200, ok.getStatus());
+        assertEquals("200 content type", "application/json;charset=UTF-8", ok.getContentType());
+        assertEquals("400 status", 400, bad.getStatus());
+        assertEquals("400 content type", "application/json;charset=UTF-8", bad.getContentType());
     }
 
     @Test
