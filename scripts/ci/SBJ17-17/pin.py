@@ -11,8 +11,8 @@ DOCKERFILE = os.path.join(ROOT, "docker", "Dockerfile")
 # Name, tag, multi-platform index digest, and the day the digest was read from the registry.
 NAME = "eclipse-temurin"
 TAG = "8-jre-jammy"
-DIGEST = "sha256:06b3cb77202baa40a5765d5459ef585f77031b3434ecf454d99f6c5790b35275"
-READ_ON = "2026-11-29"
+DIGEST = "sha256:06a8d63a1eadcea9d40af631e1a1ae98a89610d1c077f768f80a39fd37a9db12"
+READ_ON = "2026-12-02"
 
 PINNED = re.compile(r"^FROM\s+eclipse-temurin:8-jre-jammy@(?P<digest>sha256:[0-9a-f]{64})(\s|$)")
 
